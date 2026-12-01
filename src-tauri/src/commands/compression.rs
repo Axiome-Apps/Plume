@@ -29,8 +29,7 @@ impl CompressionLimiter {
     /// to revisit, not a hard rule (could later be RAM-aware or user-configurable).
     pub fn new() -> Self {
         let permits = std::thread::available_parallelism()
-            .map(|cores| (cores.get() / 2).max(1))
-            .unwrap_or(1);
+            .map_or(1, |cores| (cores.get() / 2).max(1));
         Self(Arc::new(Semaphore::new(permits)))
     }
 
