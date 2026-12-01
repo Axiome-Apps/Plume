@@ -28,8 +28,8 @@ impl CompressionLimiter {
     /// codecs where each job holds large decode/encode buffers. A named constant
     /// to revisit, not a hard rule (could later be RAM-aware or user-configurable).
     pub fn new() -> Self {
-        let permits = std::thread::available_parallelism()
-            .map_or(1, |cores| (cores.get() / 2).max(1));
+        let permits =
+            std::thread::available_parallelism().map_or(1, |cores| (cores.get() / 2).max(1));
         Self(Arc::new(Semaphore::new(permits)))
     }
 
