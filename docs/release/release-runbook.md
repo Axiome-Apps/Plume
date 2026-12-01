@@ -32,7 +32,7 @@ Pushing the tag — **and only that** — triggers `release.yml`. Nothing else t
    `pnpm test` + strict clippy + `cargo test`. **Any failure blocks everything**: no binary ships.
 2. **`build`** — 4-platform matrix (macOS arm64/x64, Ubuntu, Windows) via `tauri-action` → GitHub
    Release with the assets (`.dmg`, `.msi`, `.exe`, `.AppImage`, `.deb`, `.rpm`).
-3. **`homebrew`** — downloads the DMGs, computes the SHA256 hashes, rewrites the cask via
+3. **`homebrew`** — downloads the DMGs and the AppImage, computes the SHA256 hashes, rewrites the cask via
    `scripts/update-cask.mjs` and pushes to `Axiome-Apps/homebrew-tap`. **Skipped** for pre-releases.
 
 The **basic** tier runs in parallel on push/PR, split by technology: `ci.yml` (version guard + lint +
@@ -61,10 +61,10 @@ If the `homebrew` job fails (expired secret, etc.):
 
 ```bash
 cd /tmp
-gh release download vX.Y.Z --repo Axiome-Apps/Plume --pattern "*.dmg" --clobber
-shasum -a 256 Plume_X.Y.Z_aarch64.dmg Plume_X.Y.Z_x64.dmg
+gh release download vX.Y.Z --repo Axiome-Apps/Plume --pattern "*.dmg" --pattern "*.AppImage" --clobber
+shasum -a 256 Plume_X.Y.Z_aarch64.dmg Plume_X.Y.Z_x64.dmg Plume_X.Y.Z_amd64.AppImage
 # from the Plume repo:
-node scripts/update-cask.mjs <clone-tap>/Casks/plume.rb X.Y.Z <armSha> <intelSha>
+node scripts/update-cask.mjs <clone-tap>/Casks/plume.rb X.Y.Z <armSha> <intelSha> <linuxSha>
 cd <clone-tap>
 git add Casks/plume.rb && git commit -m "chore: update plume to vX.Y.Z" && git push
 ```

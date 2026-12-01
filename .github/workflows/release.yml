@@ -7,7 +7,7 @@ name: Release
 #   1. gate     — tests + strict checks + version guard (tag == the 4 files). A failure here
 #                 blocks everything: no mis-versioned or broken binary ever ships.
 #   2. build    — 4-platform matrix (tauri-action) → GitHub Release with the assets.
-#   3. homebrew — updates the tap cask (DMG SHA256s) once the assets are published.
+#   3. homebrew — updates the tap cask (DMG + AppImage SHA256s) once the assets are published.
 
 on:
   push:
@@ -183,7 +183,7 @@ jobs:
           prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'rc') || contains(github.ref_name, 'test') }}
           args: ${{ matrix.args }}
 
-  # ── Homebrew: updates the tap cask with the SHA256s of the published DMGs. ──────────────
+  # ── Homebrew: updates the tap cask with the SHA256s of the published DMGs and AppImage. ──────────────
   # Requires the HOMEBREW_TAP_TOKEN secret (PAT with write on Axiome-Apps/homebrew-tap).
   # Skipped for pre-releases — users on the stable channel must not receive them.
   homebrew:
@@ -201,22 +201,23 @@ jobs:
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           path: tap
 
-      # The DMGs are attached to the Release by the `build` job (macOS arm64 + x64). Since
+      # The DMGs and the AppImage are attached to the Release by the `build` job. Since
       # `build` has finished, the assets exist. GITHUB_TOKEN is enough to read a release from
       # the same repo.
-      - name: Download release DMGs
+      - name: Download release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release download "${{ github.ref_name }}" --repo "${{ github.repository }}" --pattern "*.dmg" --dir dmg
+        run: gh release download "${{ github.ref_name }}" --repo "${{ github.repository }}" --pattern "*.dmg" --pattern "*.AppImage" --dir assets
 
       - name: Update cask
         env:
           VERSION: ${{ github.ref_name }}
         run: |
           V="${VERSION#v}"
-          ARM_SHA=$(sha256sum "dmg/Plume_${V}_aarch64.dmg" | cut -d' ' -f1)
-          INTEL_SHA=$(sha256sum "dmg/Plume_${V}_x64.dmg" | cut -d' ' -f1)
-          node scripts/update-cask.mjs "tap/Casks/plume.rb" "$V" "$ARM_SHA" "$INTEL_SHA"
+          ARM_SHA=$(sha256sum "assets/Plume_${V}_aarch64.dmg" | cut -d' ' -f1)
+          INTEL_SHA=$(sha256sum "assets/Plume_${V}_x64.dmg" | cut -d' ' -f1)
+          LINUX_SHA=$(sha256sum "assets/Plume_${V}_amd64.AppImage" | cut -d' ' -f1)
+          node scripts/update-cask.mjs "tap/Casks/plume.rb" "$V" "$ARM_SHA" "$INTEL_SHA" "$LINUX_SHA"
 
       - name: Commit & push tap
         working-directory: tap

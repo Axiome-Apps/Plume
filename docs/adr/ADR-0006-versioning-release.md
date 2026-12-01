@@ -49,11 +49,12 @@ nobody edits a version by hand.
     build → feedback in seconds.
   - **Advanced** (`release.yml`, tag `v*`) in 3 chained jobs: `gate` (`check-version --expect` +
     frontend tests + `cargo test` + strict clippy) → `build` (4 platforms → GitHub Release) →
-    `homebrew` (SHA256 of the DMGs → `scripts/update-cask.mjs` → push to the tap).
+    `homebrew` (SHA256 of the DMGs and the AppImage → `scripts/update-cask.mjs` → push to the tap).
 - **Builds ⇔ bump**: the `vX.Y.Z` tag is produced **only** by `pnpm bump`. No binary is built outside
   that path.
 - **Automated cask**: requires the `HOMEBREW_TAP_TOKEN` secret (fine-grained PAT, Contents R/W on the
-  tap). Skipped for pre-releases (`alpha`/`beta`/`rc`/`test`).
+  tap). Skipped for pre-releases (`alpha`/`beta`/`rc`/`test`). The single cask serves macOS (DMG,
+  arm64/x64) and Linux (AppImage, x86_64 only).
 
 ## Consequences
 

@@ -56,13 +56,24 @@ xattr -dr com.apple.quarantine /Applications/Plume.app
 
 ### Linux
 
+#### Homebrew (recommended, x86_64 only)
+
+```bash
+brew install --cask axiome-apps/tap/plume
+```
+
+Requires glibc 2.39 or newer (Ubuntu 24.04+, Debian 13+, Fedora 40+). The app ships as an AppImage,
+which needs FUSE to start (on Ubuntu 24.04: `sudo apt install libfuse2t64`).
+
+#### Direct Download
+
 | Format   | Download                                                                                 |
 | -------- | ---------------------------------------------------------------------------------------- |
 | AppImage | https://github.com/Axiome-Apps/Plume/releases/download/v0.7.0/Plume_0.7.0_amd64.AppImage |
 | Deb      | https://github.com/Axiome-Apps/Plume/releases/download/v0.7.0/Plume_0.7.0_amd64.deb      |
 | RPM      | https://github.com/Axiome-Apps/Plume/releases/download/v0.7.0/Plume-0.7.0-1.x86_64.rpm   |
 
-For AppImage, make it executable:
+For a directly downloaded AppImage, make it executable:
 
 ```bash
 chmod +x ./Plume*.AppImage
